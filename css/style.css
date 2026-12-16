@@ -1,0 +1,8 @@
+body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; }
+#status, #marker-link {
+  position: fixed; z-index: 10; left: 50%; transform: translateX(-50%);
+  margin: 0; padding: 10px 16px; border-radius: 8px;
+  background: #fff; color: #111; white-space: nowrap; font-size: 15px;
+}
+#status { top: 16px; }
+#marker-link { bottom: 24px; }
