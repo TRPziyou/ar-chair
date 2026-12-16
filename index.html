@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=5"></script>
 </head>
 <body>
   <p id="status" role="status">Loading the chair…</p>
@@ -16,7 +16,7 @@
   <a-scene embedded vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; alpha: true"
            arjs="sourceType: webcam; debugUIEnabled: false">
     <a-assets>
-      <a-asset-item id="chair-model" src="assets/chair.glb"></a-asset-item>
+      <a-asset-item id="chair-model" src="assets/chair.glb?v=5"></a-asset-item>
     </a-assets>
 
     <a-light type="ambient" intensity="0.9"></a-light>
