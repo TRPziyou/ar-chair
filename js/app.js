@@ -3,60 +3,40 @@ function setStatus(text) {
   if (el) el.textContent = text;
 }
 
+// Gives the chair real colours (the model file has none, so it shows up black).
+function colourChair(model) {
+  const fabric = new THREE.MeshStandardMaterial({ color: 0x6b8094, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+  const wood   = new THREE.MeshStandardMaterial({ color: 0x9e6b40, roughness: 0.6,  metalness: 0, side: THREE.DoubleSide });
+  model.traverse((node) => {
+    if (!node.isMesh) return;
+    const count = node.geometry.attributes.position.count;
+    node.material = count > 5000 ? fabric : wood;
+  });
+}
+
+// Centres the model on the marker, sits it on the surface and sets its size.
 AFRAME.registerComponent('fit-model', {
-  schema: { size: { default: 0.8 } },
+  schema: { size: { default: 1.5 } },
   init() {
-    this.fitted = false;
-
-    const applyFit = (model) => {
-      if (!model || this.fitted) return;
-      this.fitted = true;
-
-      model.traverse((child) => {
-        if (child.isMesh && child.material) {
-          const mats = Array.isArray(child.material) ? child.material : [child.material];
-          mats.forEach((m) => {
-            m.side = THREE.DoubleSide;
-            m.needsUpdate = true;
-          });
-        }
-      });
-
-      this.el.object3D.updateMatrixWorld(true);
+    this.el.addEventListener('model-loaded', (e) => {
+      const model = e.detail.model;
+      colourChair(model);
+      model.updateMatrixWorld(true);
+      // Measure in the model's own space, before it is attached transforms apply.
+      const parent = model.parent;
+      parent.remove(model);
+      model.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(model);
-      if (box.isEmpty()) return;
+      parent.add(model);
 
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      const s = this.data.size / maxDim;
-
-      model.scale.multiplyScalar(s);
-      model.updateMatrixWorld(true);
-
-      const scaledBox = new THREE.Box3().setFromObject(model);
-      const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
-
-      model.position.x += -scaledCenter.x;
-      model.position.z += -scaledCenter.z;
-      model.position.y += -scaledBox.min.y;
-
+      const s = this.data.size / Math.max(size.x, size.y, size.z);
+      model.scale.setScalar(s);
+      model.position.set(-center.x * s, -box.min.y * s, -center.z * s);
       setStatus('Point the camera at the marker');
-    };
-
-    this.el.addEventListener('model-loaded', (e) => {
-      applyFit(e.detail.model);
     });
-
-    const existingMesh = this.el.getObject3D('mesh');
-    if (existingMesh) {
-      applyFit(existingMesh);
-    }
-
-    this.el.addEventListener('model-error', (err) => {
-      console.error('GLTF load error:', err);
-      setStatus('Chair file failed to load. Check assets/chair.glb');
-    });
+    this.el.addEventListener('model-error', () => setStatus('Chair file failed to load. Check assets/chair.glb'));
   }
 });
 
