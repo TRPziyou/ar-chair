@@ -3,28 +3,60 @@ function setStatus(text) {
   if (el) el.textContent = text;
 }
 
-// Centres the model on the marker, sits it on the surface and sets its size.
 AFRAME.registerComponent('fit-model', {
-  schema: { size: { default: 1.5 } },
+  schema: { size: { default: 0.8 } },
   init() {
-    this.el.addEventListener('model-loaded', (e) => {
-      const model = e.detail.model;
-      model.updateMatrixWorld(true);
-      // Measure in the model's own space, before it is attached transforms apply.
-      const parent = model.parent;
-      parent.remove(model);
-      model.updateMatrixWorld(true);
+    this.fitted = false;
+
+    const applyFit = (model) => {
+      if (!model || this.fitted) return;
+      this.fitted = true;
+
+      model.traverse((child) => {
+        if (child.isMesh && child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            m.side = THREE.DoubleSide;
+            m.needsUpdate = true;
+          });
+        }
+      });
+
+      this.el.object3D.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(model);
-      parent.add(model);
+      if (box.isEmpty()) return;
 
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
-      const s = this.data.size / Math.max(size.x, size.y, size.z);
-      model.scale.setScalar(s);
-      model.position.set(-center.x * s, -box.min.y * s, -center.z * s);
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const s = this.data.size / maxDim;
+
+      model.scale.multiplyScalar(s);
+      model.updateMatrixWorld(true);
+
+      const scaledBox = new THREE.Box3().setFromObject(model);
+      const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+
+      model.position.x += -scaledCenter.x;
+      model.position.z += -scaledCenter.z;
+      model.position.y += -scaledBox.min.y;
+
       setStatus('Point the camera at the marker');
+    };
+
+    this.el.addEventListener('model-loaded', (e) => {
+      applyFit(e.detail.model);
     });
-    this.el.addEventListener('model-error', () => setStatus('Chair file failed to load. Check assets/chair.glb'));
+
+    const existingMesh = this.el.getObject3D('mesh');
+    if (existingMesh) {
+      applyFit(existingMesh);
+    }
+
+    this.el.addEventListener('model-error', (err) => {
+      console.error('GLTF load error:', err);
+      setStatus('Chair file failed to load. Check assets/chair.glb');
+    });
   }
 });
 
