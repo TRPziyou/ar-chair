@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/app.js?v=8"></script>
 </head>
 <body>
   <p id="status" role="status">Loading the chair…</p>
@@ -16,14 +16,14 @@
   <a-scene embedded vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; alpha: true"
            arjs="sourceType: webcam; debugUIEnabled: false">
     <a-assets>
-      <a-asset-item id="chair-model" src="assets/chair.glb?v=5"></a-asset-item>
+      <a-asset-item id="chair-model" src="assets/chair.glb?v=8"></a-asset-item>
     </a-assets>
 
     <a-light type="ambient" intensity="0.9"></a-light>
     <a-light type="directional" intensity="0.8" position="1 3 2"></a-light>
 
    <a-marker type="pattern" url="markers/chair-marker.patt" marker-status smooth="true" smoothCount="5">
-  <a-entity gltf-model="#chair-model" fit-model="size: 0.8"></a-entity>
+  <a-entity gltf-model="#chair-model" fit-model="markerSize: 0.214"></a-entity>
 </a-marker>
 
 <a-entity camera></a-entity>
