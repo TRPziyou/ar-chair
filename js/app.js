@@ -3,12 +3,14 @@ function setStatus(text) {
   if (el) el.textContent = text;
 }
 
-// Gives the chair real colours (the model file has none, so it shows up black).
+// Gives the chair fallback colours ONLY when the model has no textures of its own.
 function colourChair(model) {
   const fabric = new THREE.MeshStandardMaterial({ color: 0x6b8094, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   const wood   = new THREE.MeshStandardMaterial({ color: 0x9e6b40, roughness: 0.6,  metalness: 0, side: THREE.DoubleSide });
   model.traverse((node) => {
     if (!node.isMesh) return;
+    // Keep the real materials/textures if the model has them; only paint untextured (black) ones.
+    if (node.material && node.material.map) return;
     const count = node.geometry.attributes.position.count;
     node.material = count > 5000 ? fabric : wood;
   });
