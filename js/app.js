@@ -18,7 +18,9 @@ function colourChair(model) {
 
 // Centres the model on the marker, sits it on the surface and sets its size.
 AFRAME.registerComponent('fit-model', {
-  schema: { size: { default: 1.5 } },
+  // size:       fit the longest side to this many marker-widths (old behaviour).
+  // markerSize: REAL width of the printed marker in metres. When set, the chair shows at true 1:1 size.
+  schema: { size: { default: 1.5 }, markerSize: { default: 0 }, unitsToMeters: { default: 1 } },
   init() {
     this.el.addEventListener('model-loaded', (e) => {
       const model = e.detail.model;
@@ -33,7 +35,11 @@ AFRAME.registerComponent('fit-model', {
 
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
-      const s = this.data.size / Math.max(size.x, size.y, size.z);
+      // AR.js measures everything in marker-widths (1 unit = width of the black marker square).
+      // The model is in metres, so 1:1 scale = 1 metre / marker width in metres.
+      const s = this.data.markerSize > 0
+        ? this.data.unitsToMeters / this.data.markerSize
+        : this.data.size / Math.max(size.x, size.y, size.z);
       model.scale.setScalar(s);
       model.position.set(-center.x * s, -box.min.y * s, -center.z * s);
       setStatus('Point the camera at the marker');
